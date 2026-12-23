@@ -6,3 +6,5 @@ AUDIT_REPORT.md
 \__pycache__
 .vscode
 \saved
+.DS_Store
+__pycache__/

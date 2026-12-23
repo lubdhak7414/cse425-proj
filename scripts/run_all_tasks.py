@@ -15,7 +15,7 @@ def run_step(cmd: list[str], label: str, cwd: Path | None = None) -> None:
     try:
         subprocess.check_call(cmd, cwd=cwd)
     except subprocess.CalledProcessError as e:
-        if e.returncode in (3221226505, 1, -1073740791):
+        if e.returncode in (3221226505, -1073740791):
             print(f"Warning: {label} exited with Windows teardown bug code {e.returncode}. Ignoring and continuing pipeline...")
         else:
             raise e
