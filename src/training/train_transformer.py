@@ -1,4 +1,5 @@
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -122,6 +123,12 @@ def main():
 
     plots_dir = root_dir / "outputs" / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
+    (plots_dir / "task3_metrics.json").write_text(json.dumps({
+        "loss": avg_loss,
+        "perplexity": perplexity,
+        "genre_count": genre_count,
+        "seq_len": args.seq_len,
+    }))
     plt.figure()
     plt.plot(perplexity_hist, label="Perplexity")
     plt.legend()

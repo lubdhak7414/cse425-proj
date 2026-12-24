@@ -1,5 +1,6 @@
 # This file has been worked on by Safwan Usaid Lubdhak
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -113,6 +114,7 @@ def main():
 
     plots_dir = root_dir / "outputs" / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
+    (plots_dir / "task1_metrics.json").write_text(json.dumps({"loss": val_history[-1]}))
     print("Plotting figures...")
     plt.figure()
     plt.plot(train_history, label="Train")
