@@ -26,7 +26,7 @@ Department of Computer Science and Engineering \\
 \maketitle
 
 \begin{abstract}
-We study three deep learning architectures for symbolic music generation using the MAESTRO dataset \citep{Hawthorne2019EnablingFP} (57 MB MIDI-only package): an LSTM Autoencoder, a Variational Autoencoder, and a decoder-only GPT-style Transformer. Each model is evaluated on reconstruction quality, generative diversity, and output structure. The Transformer (Task~3) achieves a final cross-entropy loss of 1.85 and perplexity of 6.36 after 40 epochs, with moderate genre-conditioning capability. Results are reported against random and Markov-chain baselines across pitch histogram overlap, rhythm diversity, and repetition ratio.
+We study three deep learning architectures for symbolic music generation using the MAESTRO dataset \citep{Hawthorne2019EnablingFP} (57 MB MIDI-only package): an LSTM Autoencoder, a Variational Autoencoder, and a decoder-only GPT-style Transformer. Each model is evaluated on reconstruction quality, generative diversity, and output structure. The Transformer (Task~3) achieves a final cross-entropy loss of 1.85 and perplexity of 6.36 after 40 epochs. The Transformer includes a genre embedding, but no genre labels were produced, so genre conditioning was not trained. Results are reported against random and Markov-chain baselines across pitch histogram overlap, rhythm diversity, and repetition ratio.
 \end{abstract}
 
 %-----------------------------------------------------------------------
@@ -118,7 +118,7 @@ We implemented \texttt{GPTMusic}, a decoder-only Transformer \citep{Vaswani2017A
 \begin{itemize}
   \item \textbf{Token embedding}: $E_\text{tok} \in \mathbb{R}^{V \times 256}$, where $V$ is the vocabulary size.
   \item \textbf{Positional embedding}: learned $E_\text{pos} \in \mathbb{R}^{1024 \times 256}$.
-  \item \textbf{Genre embedding}: learnable $E_\text{genre} \in \mathbb{R}^{G \times 256}$, broadcast-added to every position for genre conditioning.
+  \item \textbf{Genre embedding}: learnable $E_\text{genre} \in \mathbb{R}^{G \times 256}$, broadcast-added to every position for genre conditioning (inactive here: there are no genre labels, so $G = 1$).
   \item \textbf{Transformer}: 4 decoder layers, 8 heads, FFN width 1024, causal mask via \texttt{generate\_square\_subsequent\_mask}.
   \item \textbf{Output projection}: linear to vocabulary logits.
 \end{itemize}
@@ -208,8 +208,8 @@ Table~\ref{tab:master} shows the full comparison across all models.
 Random Generator    & ---     & ---    & 0.020 & 0.000 & None \\
 Markov Chain        & ---     & ---    & 0.130 & 0.000 & None \\
 Task 1: Autoencoder & 0.378   & ---    & 0.430 & 0.069 & None \\
-Task 2: VAE         & 3109.75 & ---    & 0.594 & 0.000 & Basic \\
-Task 3: Transformer & 1.850   & 6.36   & 0.021 & 0.103 & Moderate \\
+Task 2: VAE         & 3109.75 & ---    & 0.594 & 0.000 & None \\
+Task 3: Transformer & 1.850   & 6.36   & 0.021 & 0.103 & None \\
 \bottomrule
 \end{tabular}
 \end{table}

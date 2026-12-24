@@ -57,6 +57,8 @@ def build_markov_transition(midi_files):
 
 
 def sample_markov(transition, notes=200, total_seconds=30.0):
+    # total_seconds only bounds the random fallback; clamping the chain to it
+    # piled most of the notes into the last second
     if not transition:
         return generate_random(notes=notes, total_seconds=total_seconds)
     pitches = list(transition.keys())
@@ -75,7 +77,7 @@ def sample_markov(transition, notes=200, total_seconds=30.0):
             current = random.choices(choices, probs)[0]
         else:
             current = random.choice(pitches)
-        start = min(end, total_seconds - duration)
+        start = end
     return notes_out
 
 

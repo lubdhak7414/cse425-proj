@@ -1,4 +1,5 @@
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -111,6 +112,7 @@ def main():
 
     plots_dir = root_dir / "outputs" / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
+    (plots_dir / "task2_metrics.json").write_text(json.dumps({"loss": recon_hist[-1] + kl_hist[-1]}))
     plt.figure()
     plt.plot(recon_hist, label="Reconstruction")
     plt.plot(kl_hist, label="KL")

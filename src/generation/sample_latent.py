@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--latent-dim", type=int, default=64)
     parser.add_argument("--seq-len", type=int, default=128)
     parser.add_argument("--threshold", type=float, default=0.2)
-    parser.add_argument("--out-dir", type=str, default=str(repo_root / "outputs" / "generated_midis" / "task1"))
+    parser.add_argument("--out-dir", type=str, default=None, help="default: outputs/generated_midis/task1 (ae) or task2 (vae)")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -43,7 +43,8 @@ def main():
     model.load_state_dict(torch.load(ckpt_path, map_location=device))
     model.eval()
 
-    out_dir = Path(args.out_dir)
+    task = "task2" if args.model_type == "vae" else "task1"
+    out_dir = Path(args.out_dir) if args.out_dir else repo_root / "outputs" / "generated_midis" / task
     out_dir.mkdir(parents=True, exist_ok=True)
     generated = 0
     for i in range(args.num_samples):

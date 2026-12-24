@@ -1,4 +1,5 @@
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -24,11 +25,11 @@ def sample_next_token(logits, temperature=1.0, top_k=20):
     return torch.multinomial(probs, 1).item()
 
 
-def generate_sequence(model, genre_id, max_len, temperature, top_k, device, bos_token, vocab_size):
+def generate_sequence(model, genre_id, max_len, temperature, top_k, device, bos_token, vocab_size, context_len=511):
     tokens = [bos_token] if bos_token is not None else [np.random.randint(0, vocab_size)]
     model.eval()
     for _ in range(max_len - 1):
-        context = tokens[-1024:]
+        context = tokens[-context_len:]
         x = torch.tensor(context, dtype=torch.long, device=device).unsqueeze(0)
         genre = torch.tensor([genre_id], dtype=torch.long, device=device)
         with torch.no_grad():
@@ -46,6 +47,8 @@ def main():
     parser.add_argument("--temperature", type=float, default=1.1)
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--num-velocities", type=int, default=32)
+    parser.add_argument("--context-len", type=int, default=None,
+                        help="tokens of history fed to the model (default: the training length)")
     args = parser.parse_args()
 
     config = TokenizerConfig(
@@ -75,11 +78,15 @@ def main():
         raise FileNotFoundError(f"Checkpoint not found: {checkpoint}")
     model.load_state_dict(torch.load(checkpoint, map_location=device))
 
-    bos_token = None
-    try:
-        bos_token = tokenizer["BOS_None"]
-    except Exception:
-        pass
+    # training sequences start with a bar token, not BOS
+    bos_token = tokenizer["Bar_None"]
+
+    # position embeddings past the training length were never trained
+    context_len = args.context_len
+    if context_len is None:
+        saved = repo_root / "outputs" / "plots" / "task3_metrics.json"
+        seq_len = json.loads(saved.read_text())["seq_len"] if saved.is_file() else 512
+        context_len = min(seq_len - 1, 1024)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -95,6 +102,7 @@ def main():
             device=device,
             bos_token=bos_token,
             vocab_size=vocab_size,
+            context_len=context_len,
         )
         score = tokenizer.decode([TokSequence(ids=tokens)])
         if score is None:

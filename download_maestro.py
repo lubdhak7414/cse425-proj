@@ -2,9 +2,6 @@
 import urllib.request
 import zipfile
 import os
-import ssl
-
-ssl._create_default_https_context = ssl._create_unverified_context
 
 url = "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0-midi.zip"
 extract_dir = os.path.join("data", "raw_midi")
