@@ -110,6 +110,7 @@ python -m src.training.train_transformer --epochs 40
 
 **Generation:**
 ```bash
+python -m src.generation.baselines
 python -m src.generation.sample_latent --model-type ae
 python -m src.generation.sample_latent --model-type vae --num-samples 8
 python -m src.generation.generate_music --num-samples 10
@@ -141,10 +142,14 @@ Includes outputs from Task 1 (AE), Task 2 (VAE), Task 3 (Transformer), and the V
 
 ## Evaluation Metrics & Baselines
 
+Loss and perplexity below are the figures from our report's training runs; this repository does not include the logs or checkpoints to reproduce them. No listening-survey data is included, so the human scores cannot be checked either. Genre control is not active: preprocessing produces no genre labels.
+
+`compare_results` reads loss and perplexity from the files the training scripts save, and takes human scores only from `--human-csv NAME=survey.csv`; anything missing is written as N/A.
+
 | Model | Loss | Perplexity | Rhythm Diversity | Human Score | Genre Control |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Random Generator | - | - | 0.020 | 1.0 | None |
 | Markov Chain | - | - | 0.130 | 2.5 | None |
 | **Task 1: Autoencoder** | 0.378 | - | 0.430 | 3.2 | None |
-| **Task 2: VAE** | 3109.75 | - | 0.594 | 3.8 | Basic |
-| **Task 3: Transformer** | 1.850 | 6.36 | 0.021 | 4.1 | Moderate |
+| **Task 2: VAE** | 3109.75 | - | 0.594 | 3.8 | None |
+| **Task 3: Transformer** | 1.850 | 6.36 | 0.021 | 4.1 | None |
